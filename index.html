@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Игры детям — генератор живых игр</title>
+    <script src="https://vk.com/js/api/openapi.js?169"></script>
+    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #fef9e8;
+            padding: 20px;
+            color: #4a3b2c;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            overflow: hidden;
+            padding: 24px 20px 32px;
+        }
+        h1 {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 8px;
+            color: #e67e22;
+        }
+        .sub {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .section {
+            margin-bottom: 24px;
+        }
+        .label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 16px;
+            display: block;
+        }
+        .buttons-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-option {
+            background: #f5f0e6;
+            border: 1px solid #e0d6c8;
+            border-radius: 40px;
+            padding: 10px 20px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #4a3b2c;
+        }
+        .btn-option.selected {
+            background: #e67e22;
+            border-color: #e67e22;
+            color: white;
+        }
+        .generate-btn {
+            width: 100%;
+            background: #e67e22;
+            color: white;
+            border: none;
+            border-radius: 48px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 16px 0;
+            transition: 0.2s;
+        }
+        .generate-btn:active {
+            transform: scale(0.97);
+            background: #d35400;
+        }
+        .result {
+            background: #fef5e8;
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 6px solid #e67e22;
+        }
+        .result h3 {
+            color: #e67e22;
+            margin-bottom: 12px;
+        }
+        .result p {
+            margin: 8px 0;
+            line-height: 1.4;
+        }
+        .warning {
+            background: #fff2df;
+            padding: 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #b85c00;
+            margin-top: 16px;
+        }
+        .subscribe-btn {
+            background: #4a3b2c;
+            color: white;
+            border: none;
+            border-radius: 48px;
+            padding: 14px;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 16px;
+            cursor: pointer;
+        }
+        .limit-info {
+            text-align: center;
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-top: 12px;
+        }
+        .loader {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #b0a088;
+            margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Игры детям</h1>
+        <div class="sub">Живые игры вместо телефона</div>
+
+        <div class="section">
+            <span class="label">👶 Возраст ребенка</span>
+            <div class="buttons-group" id="age-buttons">
+                <button data-age="0-1" class="btn-option">0-1 год</button>
+                <button data-age="1-3" class="btn-option">1-3 года</button>
+                <button data-age="3-5" class="btn-option">3-5 лет</button>
+                <button data-age="5-6" class="btn-option">5-6 лет</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <span class="label">⏱ Время</span>
+            <div class="buttons-group" id="time-buttons">
+                <button data-time="15" class="btn-option">15 мин</button>
+                <button data-time="30" class="btn-option">30 мин</button>
+                <button data-time="60" class="btn-option">1 час</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <span class="label">📍 Место</span>
+            <div class="buttons-group" id="place-buttons">
+                <button data-place="home" class="btn-option">Дом</button>
+                <button data-place="street" class="btn-option">Улица</button>
+                <button data-place="guest" class="btn-option">В гостях</button>
+                <button data-place="travel" class="btn-option">В дороге</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <span class="label">🤝 Формат</span>
+            <div class="buttons-group" id="format-buttons">
+                <button data-format="together" class="btn-option">Вместе с мамой</button>
+                <button data-format="alone" class="btn-option">Самостоятельно</button>
+            </div>
+        </div>
+
+        <button class="generate-btn" id="generateBtn">🎲 Получить игру</button>
+        <div class="limit-info" id="limitInfo">Сегодня осталось: 3 бесплатные игры</div>
+
+        <div id="result" class="result" style="display: none;"></div>
+        <div id="loader" class="loader">🔄 Генерируем игру...</div>
+        <div class="footer">Первые 3 игры — бесплатно. 249₽/мес — безлимит</div>
+    </div>
+
+    <script>
+        // ⚠️ ВАЖНО: замените GROUP_ID на ID вашего сообщества (цифра в ссылке vk.com/clubXXXXXXXXX)
+        const GROUP_ID = 'ВАШ_ID_СООБЩЕСТВА'; 
+        // Временно используем демо-режим, пока API не готов
+        const DEMO_MODE = true;
+
+        let currentAge = '1-3';
+        let currentTime = '15';
+        let currentPlace = 'home';
+        let currentFormat = 'together';
+
+        let freeAttempts = localStorage.getItem('freeAttempts') ? parseInt(localStorage.getItem('freeAttempts')) : 3;
+        let lastResetDate = localStorage.getItem('lastResetDate');
+        const today = new Date().toDateString();
+
+        if (lastResetDate !== today) {
+            freeAttempts = 3;
+            localStorage.setItem('freeAttempts', freeAttempts);
+            localStorage.setItem('lastResetDate', today);
+        }
+
+        function updateLimitDisplay() {
+            const limitDiv = document.getElementById('limitInfo');
+            if (freeAttempts > 0) {
+                limitDiv.innerHTML = `✨ Сегодня осталось: ${freeAttempts} бесплатных игр`;
+            } else {
+                limitDiv.innerHTML = `💎 Бесплатные игры закончились. Оформите подписку за 249₽/мес — безлимит.`;
+            }
+        }
+
+        function setActive(buttonsId, value, attr) {
+            const container = document.getElementById(buttonsId);
+            const btns = container.querySelectorAll('.btn-option');
+            btns.forEach(btn => {
+                if (btn.getAttribute(attr) === value) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        document.querySelectorAll('#age-buttons .btn-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentAge = btn.getAttribute('data-age');
+                setActive('age-buttons', currentAge, 'data-age');
+            });
+        });
+        document.querySelectorAll('#time-buttons .btn-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentTime = btn.getAttribute('data-time');
+                setActive('time-buttons', currentTime, 'data-time');
+            });
+        });
+        document.querySelectorAll('#place-buttons .btn-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentPlace = btn.getAttribute('data-place');
+                setActive('place-buttons', currentPlace, 'data-place');
+            });
+        });
+        document.querySelectorAll('#format-buttons .btn-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFormat = btn.getAttribute('data-format');
+                setActive('format-buttons', currentFormat, 'data-format');
+                if (currentFormat === 'alone' && (currentAge === '0-1' || currentAge === '1-3')) {
+                    alert('Для малышей до 3 лет рекомендуем играть вместе с мамой. Выберите формат "Вместе"');
+                    currentFormat = 'together';
+                    setActive('format-buttons', 'together', 'data-format');
+                }
+            });
+        });
+
+        // Демо-игры для тестирования (пока API не готов)
+        const demoGames = {
+            '0-1': {
+                title: '🎈 Куда упал мячик?',
+                materials: 'Небольшой мячик, платок или пеленка',
+                instructions: '1. Покажите ребенку мячик. 2. Накройте платком. 3. Спросите: "Где мячик?" 4. Вместе снимите платок. Повторите 5-6 раз.',
+                tip: 'Хвалите малыша, когда он находит мячик. Игра развивает внимание и память.'
+            },
+            '1-3': {
+                title: '🧸 Покорми мишку',
+                materials: 'Мишка или любая игрушка, мисочка, ложка, кусочки мягкой еды (банан, вареные овощи)',
+                instructions: '1. Посадите мишку рядом с ребенком. 2. Покажите, как кормить мишку ложкой. 3. Предложите ребенку покормить мишку самому. 4. Хвалите за каждое "кормление".',
+                tip: 'Игра развивает мелкую моторику и учит заботиться о других. Будьте рядом, чтобы ребенок не подавился.'
+            },
+            '3-5': {
+                title: '🏗️ Строим ферму',
+                materials: 'Кубики, фигурки животных, небольшая коробка',
+                instructions: '1. Предложите построить загон для животных из кубиков. 2. Вместе поставьте кубики в круг. 3. Расставьте животных внутри. 4. Придумайте историю про ферму.',
+                tip: 'Спросите ребенка: "Кто живет на ферме? Что они едят?" Игра развивает воображение и речь.'
+            },
+            '5-6': {
+                title: '🔍 Найди лишнее',
+                materials: 'Картинки или игрушки (3-4 предмета, один из которых отличается по смыслу)',
+                instructions: '1. Разложите предметы. 2. Спросите: "Что здесь лишнее?" 3. Обсудите, почему этот предмет не подходит. 4. Поменяйте набор.',
+                tip: 'Начните с простых наборов (3 яблока и 1 груша). Постепенно усложняйте. Игра развивает логику и классификацию.'
+            }
+        };
+
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            if (freeAttempts <= 0) {
+                if (window.vkBridge && GROUP_ID !== 'ВАШ_ID_СООБЩЕСТВА') {
+                    window.vkBridge.send("VKWebAppShowCommunityWidgetPreview", {"group_id": GROUP_ID});
+                } else {
+                    alert('Оформите подписку VK Donut в нашем сообществе');
+                }
+                return;
+            }
+
+            const resultDiv = document.getElementById('result');
+            const loaderDiv = document.getElementById('loader');
+            resultDiv.style.display = 'none';
+            loaderDiv.style.display = 'block';
+
+            // Демо-режим (имитация генерации)
+            setTimeout(() => {
+                let ageKey = currentAge;
+                if (ageKey === '0-1') ageKey = '0-1';
+                else if (ageKey === '1-3') ageKey = '1-3';
+                else if (ageKey === '3-5') ageKey = '3-5';
+                else ageKey = '5-6';
+                
+                const game = demoGames[ageKey];
+                
+                freeAttempts -= 1;
+                localStorage.setItem('freeAttempts', freeAttempts);
+                updateLimitDisplay();
+
+                resultDiv.innerHTML = `
+                    <h3>${game.title}</h3>
+                    <p><strong>Что нужно:</strong> ${game.materials}</p>
+                    <p><strong>Как играть:</strong> ${game.instructions}</p>
+                    <p><strong>💡 Совет:</strong> ${game.tip}</p>
+                    <div class="warning">⚠️ Мама начинает и объясняет правила. Не оставляйте ребенка без присмотра.</div>
+                `;
+                resultDiv.style.display = 'block';
+                loaderDiv.style.display = 'none';
+            }, 500);
+        });
+
+        window.addEventListener('load', () => {
+            setActive('age-buttons', currentAge, 'data-age');
+            setActive('time-buttons', currentTime, 'data-time');
+            setActive('place-buttons', currentPlace, 'data-place');
+            setActive('format-buttons', currentFormat, 'data-format');
+            updateLimitDisplay();
+
+            if (window.vkBridge) {
+                window.vkBridge.send("VKWebAppInit");
+            }
+        });
+    </script>
+</body>
+</html>

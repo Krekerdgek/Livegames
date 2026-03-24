@@ -1,0 +1,10 @@
+{
+  "name": "livegames",
+  "version": "1.0.0",
+  "scripts": {
+    "deploy": "vk-miniapps-deploy"
+  },
+  "devDependencies": {
+    "@vkontakte/vk-miniapps-deploy": "^0.1.5"
+  }
+}
